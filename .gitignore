@@ -1,0 +1,8 @@
+__pycache__/*
+*/__pycache__/*
+src/seva/*/__pycache__/*
+src/seva/*__pycache__/*
+data/
+models/*
+results/*
+tools/ffmpeg.exe

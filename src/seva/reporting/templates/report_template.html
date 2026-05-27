@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>{{title}}</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1f2933;
+      background: #f6f8fa;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+    h1, h2 {
+      margin: 0 0 14px;
+      color: #102a43;
+    }
+    h1 {
+      font-size: 30px;
+    }
+    h2 {
+      font-size: 20px;
+      margin-top: 30px;
+    }
+    .meta, .note, .empty {
+      color: #52606d;
+      line-height: 1.5;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .summary div, section {
+      background: #ffffff;
+      border: 1px solid #d9e2ec;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .summary span {
+      display: block;
+      color: #627d98;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .summary strong {
+      font-size: 17px;
+    }
+    section {
+      margin-top: 16px;
+    }
+    .chart {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      margin-top: 8px;
+      table-layout: fixed;
+    }
+    th, td {
+      border: 1px solid #d9e2ec;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    th {
+      background: #eef2f7;
+      color: #334e68;
+      font-size: 13px;
+    }
+    .small {
+      color: #627d98;
+      font-size: 12px;
+    }
+    .warnings {
+      background: #fffbea;
+      border-color: #f0b429;
+    }
+    .text-cell {
+      min-width: 340px;
+    }
+    .transcript-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: normal;
+    }
+    .transcript-text[data-collapsed="false"] {
+      -webkit-line-clamp: initial;
+      overflow: visible;
+    }
+    .toggle-text {
+      margin-top: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid #d9e2ec;
+      background: #f6f8fa;
+      color: #52606d;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Engagement Report</h1>
+  <p class="meta">
+    Video: {{video_name}}<br>
+    Generated: {{generated_at}}<br>
+    Analyzer: {{analyzer_name}}<br>
+    Duration: {{duration_sec}}
+  </p>
+
+  <div class="summary">
+    {{summary_html}}
+  </div>
+
+  {{warnings_section}}
+
+  <section>
+    <h2>Engagement Graph</h2>
+    <p class="note">Red dashed vertical lines mark up to 10 most significant low-engagement points after nearby dips are merged into compact events; their numbers match the table below.</p>
+    {{graph_html}}
+  </section>
+
+  <section>
+    <h2>Significant Low Points</h2>
+    <p class="note">Each point is selected by drop prominence and depth compared with neighboring plateaus; close points are merged only while the event stays below the maximum duration limit. Transcript text is selected from segments overlapping the window with +/- {{context_seconds}}s context.</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 48px;">#</th>
+          <th style="width: 110px;">Center</th>
+          <th style="width: 130px;">Range</th>
+          <th style="width: 115px;">Value</th>
+          <th class="text-cell">Transcript near minimum</th>
+          <th style="width: 150px;">Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{minima_html}}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Artifacts</h2>
+    <table>
+      <tbody>
+        {{artifacts_html}}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Method Note</h2>
+    <p class="note">This report shows an heuristic engagement estimate from acoustic features and temporal smoothing. It is not a trained model with ground-truth validation.</p>
+  </section>
+</main>
+<script>
+  function shouldShowToggle(text) {
+    return text.scrollHeight > text.clientHeight + 1;
+  }
+
+  function updateToggleVisibility(button) {
+    var text = button.previousElementSibling;
+    if (!text) {
+      button.remove();
+      return;
+    }
+    if (shouldShowToggle(text)) {
+      button.style.display = "inline-block";
+    } else {
+      button.remove();
+    }
+  }
+
+  document.querySelectorAll(".toggle-text").forEach(function (button) {
+    updateToggleVisibility(button);
+    button.addEventListener("click", function () {
+      var text = button.previousElementSibling;
+      var isCollapsed = text.getAttribute("data-collapsed") !== "false";
+      text.setAttribute("data-collapsed", isCollapsed ? "false" : "true");
+      button.textContent = isCollapsed ? "Show less" : "Show more";
+    });
+  });
+</script>
+</body>
+</html>
